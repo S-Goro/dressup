@@ -164,23 +164,25 @@
   }
   .random-btn { background: #f4d58d; color: #4a3f35; }
   .save-btn { background: #7fb07f; color: #fff; }
-    @media (max-height: 850px) {
-    body { padding: 6px; }
+     @media (max-height: 850px) {
+    body { padding: 8px; }
     h1 { display: none; }
-    .game-box { padding: 10px; border-radius: 18px; }
-    .stage {
-      aspect-ratio: auto;
-      height: 44vh;
-      min-height: 260px;
-      max-height: 360px;
-      margin-bottom: 8px;
+    .game-box { padding: 12px; }
+    .stage { width: 230px; margin: 0 auto 10px; }
+    .closet-shelf { max-height: 170px; padding: 8px; margin-bottom: 10px; }
+    .action-btn { padding: 9px; font-size: 14px; }
+  }
+  @media (min-width: 620px) and (max-height: 850px) {
+    .game-box {
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      grid-template-rows: auto 1fr auto;
+      column-gap: 16px;
+      align-items: start;
     }
-    .stage img { object-fit: contain; }
-    .tabs { margin-bottom: 8px; gap: 4px; }
-    .tab-btn { padding: 6px 10px; font-size: 12px; }
-    .closet-shelf { max-height: 145px; padding: 8px; margin-bottom: 8px; }
-    .items-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .action-btn { padding: 8px; font-size: 13px; }
+    .stage { grid-row: 1 / 4; width: 100%; margin: 0; }
+    .closet-shelf { max-height: 230px; }
   }
 </style>
 </head>
