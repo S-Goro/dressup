@@ -164,6 +164,24 @@
   }
   .random-btn { background: #f4d58d; color: #4a3f35; }
   .save-btn { background: #7fb07f; color: #fff; }
+    @media (max-height: 850px) {
+    body { padding: 6px; }
+    h1 { display: none; }
+    .game-box { padding: 10px; border-radius: 18px; }
+    .stage {
+      aspect-ratio: auto;
+      height: 44vh;
+      min-height: 260px;
+      max-height: 360px;
+      margin-bottom: 8px;
+    }
+    .stage img { object-fit: contain; }
+    .tabs { margin-bottom: 8px; gap: 4px; }
+    .tab-btn { padding: 6px 10px; font-size: 12px; }
+    .closet-shelf { max-height: 145px; padding: 8px; margin-bottom: 8px; }
+    .items-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .action-btn { padding: 8px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
