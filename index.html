@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Одевалка Кото-Жабика</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #fdf6ec;
+    color: #4a3f35;
+    margin: 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 { font-size: 22px; margin: 0 0 12px; }
+  .game-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(74, 63, 53, 0.1);
+    max-width: 400px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: #f3ece1;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .character-group {
+    position: absolute;
+    inset: 0;
+    animation: breathe 3.5s ease-in-out infinite;
+    transform-origin: bottom center;
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.015); }
+  }
+  .smooth-appear {
+    animation: smoothAppear 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes smoothAppear {
+    0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .watermark-tag {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(74, 63, 53, 0.75);
+    background: rgba(255, 255, 255, 0.8);
+    padding: 3px 8px;
+    border-radius: 10px;
+    z-index: 10;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab-btn {
+    background: #f0e6d8;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #5c4d3c;
+    font-size: 13px;
+  }
+  .tab-btn.active {
+    background: #9bc49b;
+    color: #fff;
+  }
+  .closet-shelf {
+    background: #f6ede0;
+    border: 2px solid #e6d7c3;
+    border-radius: 18px;
+    padding: 12px;
+    margin-bottom: 16px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .item-btn {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #fff;
+    border: 2px solid #e6dccf;
+    border-radius: 14px;
+    padding: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .item-btn:hover { border-color: #9bc49b; }
+  .item-btn.selected {
+    border-color: #6ea86e;
+    background: #eef7ee;
+  }
+  .item-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .zoom-hat { transform: scale(2.3) translate(3%, 22%); }
+  .zoom-acc { transform: scale(2.2) translate(-18%, -2%); }
+  .zoom-face { transform: scale(2.8) translate(3%, 14%); }
+  .zoom-bg { transform: scale(1); border-radius: 8px; }
+  .item-none { font-size: 26px; }
+  .item-label {
+    position: absolute;
+    bottom: 3px;
+    left: 4px;
+    right: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #5c4d3c;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 6px;
+    padding: 1px 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .actions { display: flex; gap: 10px; }
+  .action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .random-btn { background: #f4d58d; color: #4a3f35; }
+  .save-btn { background: #7fb07f; color: #fff; }
+</style>
+</head>
+<body>
+
+<h1>Наряди Кото-Жабика! 🐱🐸</h1>
+
+<div class="game-box">
+  <div class="stage">
+    <img id="layer-bg" src="images/bg1.png" alt="">
+    <div class="character-group">
+      <img id="layer-base" src="images/base.png" alt="">
+      <img id="layer-face" src="images/face1.png" alt="">
+      <img id="layer-hat" src="" alt="" style="display:none;">
+      <img id="layer-acc" src="" alt="" style="display:none;">
+    </div>
+    <div class="watermark-tag">Кото-Жабик 🐱🐸</div>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="openCategory('hat', this)">Шапочки</button>
+    <button type="button" class="tab-btn" onclick="openCategory('acc', this)">Уютности</button>
+    <button type="button" class="tab-btn" onclick="openCategory('face', this)">Мордочка</button>
+    <button type="button" class="tab-btn" onclick="openCategory('bg', this)">Фон</button>
+  </div>
+
+  <div class="closet-shelf">
+    <div class="items-grid" id="items-grid"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="action-btn random-btn" onclick="randomize()">Случайно 🎲</button>
+    <button type="button" class="action-btn save-btn" onclick="downloadImage()">Скачать 📸</button>
+  </div>
+</div>
+
+<script>
+const wardrobe = {
+  hat: [
+    { name: 'Без шапки', file: '' },
+    { name: 'Красный колпак', file: 'images/hat1.png' },
+    { name: 'Уютная шапка', file: 'images/hat2.png' },
+    { name: 'Колючая шапка', file: 'images/hat3.png' },
+    { name: 'Синий колпак', file: 'images/hat4.png' },
+    { name: 'Мандаринчик', file: 'images/hat5.png' },
+    { name: 'Сугроб', file: 'images/hat6.png' },
+    { name: 'Пряничная ёлка', file: 'images/hat7.png' },
+    { name: 'Красный бант', file: 'images/hat8.png' },
+    { name: 'Синий бант', file: 'images/hat9.png' },
+    { name: 'Золотая мишура', file: 'images/hat10.png' },
+    { name: 'Серебряная мишура', file: 'images/hat11.png' },
+    { name: 'Гирлянда', file: 'images/hat12.png' },
+    { name: 'Рожки оленя', file: 'images/hat13.png' },
+    { name: 'Звёздочки', file: 'images/hat14.png' }
+  ],
+  acc: [
+    { name: 'Ничего', file: '' },
+    { name: 'Красный носок', file: 'images/acc1.png' },
+    { name: 'Уютные варежки', file: 'images/acc2.png' },
+    { name: 'Колючие варежки', file: 'images/acc3.png' },
+    { name: 'Синий носок', file: 'images/acc4.png' },
+    { name: 'Мандарины', file: 'images/acc5.png' },
+    { name: 'Снежок', file: 'images/acc6.png' },
+    { name: 'Пряник', file: 'images/acc7.png' },
+    { name: 'Красный подарок', file: 'images/acc8.png' },
+    { name: 'Синий подарок', file: 'images/acc9.png' },
+    { name: 'Красный шарик', file: 'images/acc10.png' },
+    { name: 'Синий шарик', file: 'images/acc11.png' },
+    { name: 'Снежинка', file: 'images/acc12.png' },
+    { name: 'Какао', file: 'images/acc13.png' },
+    { name: 'Бенгальский огонёк', file: 'images/acc14.png' }
+  ],
+  face: [
+    { name: 'Милая', file: 'images/face1.png' },
+    { name: 'Счастливая', file: 'images/face2.png' },
+    { name: 'Удивлённая', file: 'images/face3.png' },
+    { name: 'Звёздочки', file: 'images/face4.png' },
+    { name: 'Сердечки', file: 'images/face5.png' },
+    { name: 'Хитрая', file: 'images/face6.png' }
+  ],
+  bg: [
+    { name: 'Базовый', file: 'images/bg1.png' },
+    { name: 'Снегопад', file: 'images/bg2.png' },
+    { name: 'Магазины', file: 'images/bg3.png' },
+    { name: 'Каток', file: 'images/bg4.png' },
+    { name: 'Салют', file: 'images/bg5.png' },
+    { name: 'Ёлка', file: 'images/bg6.png' }
+  ]
+};
+
+let currentCategory = 'hat';
+const selected = { hat: '', acc: '', face: 'images/face1.png', bg: 'images/bg1.png' };
+
+function openCategory(category, btn) {
+  currentCategory = category;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderItems();
+}
+
+function renderItems() {
+  const grid = document.getElementById('items-grid');
+  grid.innerHTML = '';
+  wardrobe[currentCategory].forEach(item => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'item-btn' + (selected[currentCategory] === item.file ? ' selected' : '');
+    if (item.file) {
+      const img = document.createElement('img');
+      img.src = (currentCategory === 'bg') ? item.file : item.file.replace('images/', 'icons/');
+      img.className = 'item-preview';
+      img.style.objectFit = (currentCategory === 'bg') ? 'cover' : 'contain';
+      btn.appendChild(img);
+    } else {
+      const span = document.createElement('span');
+      span.className = 'item-none';
+      span.textContent = '🚫';
+      btn.appendChild(span);
+    }
+    const label = document.createElement('span');
+    label.className = 'item-label';
+    label.textContent = item.name;
+    btn.appendChild(label);
+    btn.onclick = () => selectItem(currentCategory, item.file);
+    grid.appendChild(btn);
+  });
+}
+
+function selectItem(category, file) {
+  selected[category] = file;
+  const layer = document.getElementById('layer-' + category);
+  if (!file) {
+    layer.style.display = 'none';
+    layer.src = '';
+  } else {
+    layer.src = file;
+    layer.style.display = 'block';
+    layer.classList.remove('smooth-appear');
+    void layer.offsetWidth;
+    layer.classList.add('smooth-appear');
+  }
+  renderItems();
+}
+
+function randomize() {
+  ['hat', 'acc', 'face', 'bg'].forEach(cat => {
+    const list = wardrobe[cat];
+    const pick = list[Math.floor(Math.random() * list.length)];
+    selectItem(cat, pick.file);
+  });
+}
+
+function downloadImage() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 1600;
+  const ctx = canvas.getContext('2d');
+  const sources = [selected.bg, 'images/base.png', selected.face, selected.acc, selected.hat].filter(Boolean);
+  Promise.all(sources.map(src => new Promise(res => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = src;
+  }))).then(imgs => {
+    imgs.forEach(img => { if (img) ctx.drawImage(img, 0, 0, 1200, 1600); });
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillStyle = 'rgba(74, 63, 53, 0.65)';
+    ctx.textAlign = 'right';
+    ctx.fillText('Кото-Жабик 🐱🐸', 1160, 1560);
+    const link = document.createElement('a');
+    link.download = 'koto-zhabik.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+
+renderItems();
+</script>
+</body>
+</html>
+
+
