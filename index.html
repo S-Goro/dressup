@@ -360,8 +360,10 @@ function downloadImage() {
 }
 
 renderItems();
-if (window.parent) {
-  window.parent.postMessage({ handler: 'VKWebAppInit', params: {}, type: 'vk-connect' }, '*');
-}
 </script>
+  renderItems();
+</script>
+<script src="vk.js"></script>
+</body>
+</html>
 </body>
