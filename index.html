@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<script src="https://unpkg.com"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Одевалка Кото-Жабика — игра по комиксу «Приключения Кото-Жабика»</title>
@@ -341,11 +340,8 @@ function downloadImage() {
 }
 
 renderItems();
-  if (window.vkBridge) {
-  vkBridge.send('VKWebAppInit');
+if (window.parent) {
+  window.parent.postMessage({ handler: 'VKWebAppInit', params: {}, type: 'vk-connect' }, '*');
 }
 </script>
 </body>
-</html>
-
-
